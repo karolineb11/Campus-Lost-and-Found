@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · CampusConnect</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="auth-body">
+
+<main class="auth-shell">
+
+    <section class="auth-visual">
+
+        <a class="brand" th:href="@{/login}">
+            <span class="brand-mark">CC</span>
+            Campus<span>Connect</span>
+        </a>
+
+        <div class="auth-pitch">
+            <span class="eyebrow">ONE CAMPUS. ONE COMMUNITY.</span>
+
+            <h1>
+                Everything campus.<br>
+                <span>Connected.</span>
+            </h1>
+
+            <p>
+                Find what matters, share what helps,
+                and make campus life a little easier.
+            </p>
+
+            <div class="auth-orbit">
+                <span>✦</span>
+            </div>
+        </div>
+
+        <small class="auth-foot">
+            A smarter way to stay connected to campus life.
+        </small>
+
+    </section>
+
+    <section class="auth-panel">
+
+        <div class="auth-card">
+
+            <div class="mobile-brand">CAMPUSCONNECT</div>
+
+            <span class="eyebrow">WELCOME BACK</span>
+
+            <h2>Sign in to your campus</h2>
+
+            <p class="auth-subtitle">
+                Enter your details to continue.
+            </p>
+
+            <div class="alert" th:if="${param.registered}">
+                Account created! You can sign in now.
+            </div>
+
+            <div class="alert error-alert" th:if="${param.error}">
+                Email or password is incorrect.
+            </div>
+
+            <div class="alert" th:if="${param.logout}">
+                You have been signed out.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+
+                <!-- CSRF Security Token -->
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <div class="field">
+                    <label for="email">Email address</label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        placeholder="you@college.edu"
+                        autocomplete="username"
+                        required
+                        autofocus>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+                </div>
+
+                <button class="primary-button auth-submit" type="submit">
+                    Sign in <span>→</span>
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                New to CampusConnect?
+                <a th:href="@{/register}">Create an account</a>
+            </p>
+
+            <div class="auth-divider">
+                <span>OR</span>
+            </div>
+
+            <a class="admin-entry" th:href="@{/admin-login}">
+                Administrator sign in <span>↗</span>
+            </a>
+
+            <p class="secure-note">
+                Protected sign-in · Passwords are securely encrypted
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

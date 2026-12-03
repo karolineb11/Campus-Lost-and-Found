@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | CampusConnect</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            color: #202b43;
+        }
+        header {
+            background: #17233f;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header a { color: white; text-decoration: none; }
+        main { max-width: 1100px; margin: 35px auto; padding: 0 20px; }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #17233f12;
+            margin-top: 22px;
+        }
+        input {
+            padding: 11px;
+            border: 1px solid #ccd3df;
+            border-radius: 6px;
+            min-width: 220px;
+        }
+        button, .back {
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 6px;
+            background: #3156a3;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 14px 10px; text-align: left; border-bottom: 1px solid #e8ebf1; }
+        th { background: #f5f7fb; }
+        .active { color: #16834a; font-weight: bold; }
+        .inactive { color: #c0392b; font-weight: bold; }
+        .message { padding: 12px; border-radius: 6px; margin-top: 15px; }
+        .success { background: #e5f7ed; color: #176b3c; }
+        .error { background: #fdeaea; color: #a52a2a; }
+        .toggle { background: #596579; }
+        .empty { text-align: center; padding: 25px; color: #68758b; }
+        @media(max-width:700px) {
+            .card { overflow-x: auto; }
+            table { min-width: 650px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>CampusConnect</h2>
+    <a th:href="@{/admin/dashboard}">← Admin Dashboard</a>
+</header>
+
+<main>
+    <div class="top">
+        <div>
+            <h1>User Management</h1>
+            <p>View and manage registered student accounts.</p>
+        </div>
+        <a class="back" th:href="@{/admin/dashboard}">Back to Dashboard</a>
+    </div>
+
+    <div th:if="${successMessage}" class="message success"
+         th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="message error"
+         th:text="${errorMessage}"></div>
+
+    <section class="card">
+        <form th:action="@{/admin/users}" method="get">
+            <input type="text" name="keyword"
+                   placeholder="Search name or email..."
+                   th:value="${keyword}">
+            <button type="submit">Search</button>
+            <a th:href="@{/admin/users}">Clear</a>
+        </form>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}"></td>
+                <td th:text="${user.fullName}"></td>
+                <td th:text="${user.email}"></td>
+                <td th:text="${user.role}"></td>
+                <td>
+                    <span th:if="${user.active}" class="active">Active</span>
+                    <span th:unless="${user.active}" class="inactive">Inactive</span>
+                </td>
+                <td>
+                    <form th:if="${user.role == 'STUDENT'}"
+                          th:action="@{/admin/users/{id}/toggle(id=${user.id})}"
+                          method="post">
+                        <button type="submit" class="toggle"
+                                th:text="${user.active ? 'Deactivate' : 'Activate'}">
+                        </button>
+                    </form>
+                    <span th:unless="${user.role == 'STUDENT'}">Admin</span>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(users)}">
+                <td colspan="6" class="empty">No users found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

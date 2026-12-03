@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusConnect | Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .report-filters {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .report-filters a {
+            display: inline-block;
+            padding: 10px 22px;
+            text-decoration: none;
+        }
+
+        .home-card-actions form {
+            margin: 10px 0;
+        }
+
+        .home-card-actions button {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 8px;
+            background: #7957e8;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body class="home-body">
+
+<div class="home-shell">
+
+    <aside class="home-visual">
+
+        <a class="home-brand" th:href="@{/}">
+            <span class="home-brand-mark">CC</span>
+            <span>CampusConnect</span>
+        </a>
+
+        <div class="visual-content">
+            <p class="visual-eyebrow">ONE CAMPUS. ONE COMMUNITY.</p>
+
+            <h1>
+                Lost something?
+                <span>Let's find it.</span>
+            </h1>
+
+            <p class="visual-description">
+                Find what matters, share what helps, and make
+                campus life a little easier.
+            </p>
+
+            <a class="visual-cta" th:href="@{/items/new}">
+                + Report an item
+            </a>
+        </div>
+
+        <div class="visual-art">
+            <div class="visual-circle circle-one"></div>
+            <div class="visual-circle circle-two"></div>
+            <div class="visual-circle circle-three"></div>
+            <div class="visual-icon">⌕</div>
+            <div class="visual-tag visual-tag-one">✦ Found</div>
+            <div class="visual-tag visual-tag-two">↗ Lost</div>
+            <div class="visual-tag visual-tag-three">✓ Reunited</div>
+        </div>
+
+        <div class="visual-bottom">
+            <span>✦</span>
+            A smarter way to stay connected to campus life.
+        </div>
+
+    </aside>
+
+    <main class="home-content">
+
+        <header class="home-header">
+
+            <div>
+                <p class="content-eyebrow">CAMPUS COMMUNITY</p>
+                <h2>Your Dashboard</h2>
+            </div>
+
+            <div class="header-actions">
+
+                <a class="header-report" th:href="@{/items/new}">
+                    + New report
+                </a>
+
+                <a class="header-report"
+                   th:if="${#authorization.expression('hasRole(''STUDENT'')')}"
+                   th:href="@{/my-requests}">
+                    My Requests
+                </a>
+
+                <a class="header-report"
+                   th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
+                   th:href="@{/admin/requests}">
+                    Review Requests
+                </a>
+
+                <a class="header-report"
+                   th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
+                   th:href="@{/admin/dashboard}">
+                    Admin Panel
+                </a>
+
+                <form th:action="@{/logout}" method="post">
+                    <button class="header-logout" type="submit">
+                        Sign out ↗
+                    </button>
+                </form>
+
+            </div>
+
+        </header>
+
+        <div th:if="${successMessage}"
+             class="home-alert"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="home-alert"
+             th:text="${errorMessage}">
+        </div>
+
+        <section class="home-stats">
+
+            <article class="home-stat">
+                <div class="home-stat-icon purple-icon">▤</div>
+                <p>Total reports</p>
+                <strong th:text="${totalCount}">0</strong>
+                <span>Campus reports</span>
+            </article>
+
+            <article class="home-stat">
+                <div class="home-stat-icon orange-icon">⌕</div>
+                <p>Lost items</p>
+                <strong th:text="${lostCount}">0</strong>
+                <span>Reported lost</span>
+            </article>
+
+            <article class="home-stat">
+                <div class="home-stat-icon green-icon">✓</div>
+                <p>Found items</p>
+                <strong th:text="${foundCount}">0</strong>
+                <span>Reported found</span>
+            </article>
+
+            <article class="home-stat">
+                <div class="home-stat-icon blue-icon">◷</div>
+                <p>Still open</p>
+                <strong th:text="${openCount}">0</strong>
+                <span>Need attention</span>
+            </article>
+
+        </section>
+
+        <section class="home-reports">
+
+            <div class="reports-heading">
+                <div>
+                    <p class="content-eyebrow">WHAT'S HAPPENING</p>
+                    <h2>Recent reports</h2>
+                    <p class="reports-subtitle">
+                        Explore the latest campus lost and found items.
+                    </p>
+                </div>
+            </div>
+
+            <div class="report-filters">
+
+                <a th:href="@{/}"
+                   th:classappend="${selectedType == null} ? ' active-filter'">
+                    All
+                </a>
+
+                <a th:href="@{/(type='LOST')}"
+                   th:classappend="${selectedType == 'LOST'} ? ' active-filter'">
+                    Lost
+                </a>
+
+                <a th:href="@{/(type='FOUND')}"
+                   th:classappend="${selectedType == 'FOUND'} ? ' active-filter'">
+                    Found
+                </a>
+
+            </div>
+
+            <form class="home-search"
+                  method="get"
+                  th:action="@{/}">
+
+                <input type="hidden"
+                       name="type"
+                       th:if="${selectedType != null}"
+                       th:value="${selectedType}">
+
+                <span class="search-symbol">⌕</span>
+
+                <input type="text"
+                       name="keyword"
+                       placeholder="Search item, category or location..."
+                       th:value="${keyword}">
+
+                <button type="submit">Search</button>
+
+            </form>
+
+            <div class="home-empty"
+                 th:if="${#lists.isEmpty(items)}">
+
+                <div class="empty-symbol">⌕</div>
+                <h3>No reports found</h3>
+
+                <p>
+                    No items to display right now.
+                    Try another search or create a report.
+                </p>
+
+                <a th:href="@{/items/new}">
+                    Create first report →
+                </a>
+
+            </div>
+
+            <div class="home-item-grid"
+                 th:if="${!#lists.isEmpty(items)}">
+
+                <article class="home-item-card"
+                         th:each="item : ${items}">
+
+                    <div class="home-card-top">
+
+                        <span class="home-type"
+                              th:classappend="${item.type.name() == 'LOST'} ? ' lost-type' : ' found-type'"
+                              th:text="${item.type}">
+                            LOST
+                        </span>
+
+                        <span class="home-status"
+                              th:text="${item.status}">
+                            OPEN
+                        </span>
+
+                    </div>
+
+                    <a class="home-image-link"
+                       th:if="${item.imagePath != null}"
+                       th:href="@{/items/{id}(id=${item.id})}">
+
+                        <img class="home-item-image"
+                             th:src="${item.imagePath}"
+                             th:alt="'Photo of ' + ${item.title}">
+
+                    </a>
+
+                    <div class="home-no-image"
+                         th:if="${item.imagePath == null}">
+                        <span>⌕</span>
+                        <small>No image available</small>
+                    </div>
+
+                    <div class="home-card-content">
+
+                        <h3>
+                            <a th:href="@{/items/{id}(id=${item.id})}"
+                               th:text="${item.title}">
+                                Item name
+                            </a>
+                        </h3>
+
+                        <p class="home-description"
+                           th:text="${item.description}">
+                            Description
+                        </p>
+
+                        <div class="home-item-details">
+
+                            <span>
+                                ⌖
+                                <span th:text="${item.location}">
+                                    Location
+                                </span>
+                            </span>
+
+                            <span>
+                                ▦
+                                <span th:text="${item.category}">
+                                    Category
+                                </span>
+                            </span>
+
+                        </div>
+
+                        <!-- REPORTER DETAILS - NO CONTACT LINK -->
+
+                        <div class="home-contact">
+                            <div>
+                                <small>REPORTED BY</small>
+                                <strong th:text="${item.contactName != null ? item.contactName : 'CampusConnect Student'}">
+                                    Name
+                                </strong>
+                            </div>
+                        </div>
+
+                        <!-- STUDENT REQUEST BUTTONS -->
+
+                        <div class="home-card-actions"
+                             th:if="${#authorization.expression('hasRole(''STUDENT'')')
+                             and (item.createdBy == null
+                                  or item.createdBy.email != #authentication.name)}">
+
+                            <form th:if="${item.type.name() == 'LOST'
+                                         and item.status.name() == 'OPEN'}"
+                                  th:action="@{/items/{id}/request(id=${item.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="requestType"
+                                       value="FOUND_REPORT">
+
+                                <button type="submit">
+                                    I Found This Item
+                                </button>
+
+                            </form>
+
+                            <form th:if="${item.type.name() == 'FOUND'
+                                         and item.status.name() == 'AVAILABLE'}"
+                                  th:action="@{/items/{id}/request(id=${item.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="requestType"
+                                       value="CLAIM">
+
+                                <button type="submit">
+                                    Request to Claim
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        <!-- ADMIN CONTROLS -->
+
+                        <div class="home-card-actions"
+                             th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+
+                            <form th:action="@{/admin/items/{id}/status(id=${item.id})}"
+                                  method="post">
+
+                                <select name="status" required>
+
+                                    <option th:if="${item.type.name() == 'LOST'}"
+                                            value="OPEN"
+                                            th:selected="${item.status.name() == 'OPEN'}">
+                                        OPEN
+                                    </option>
+
+                                    <option th:if="${item.type.name() == 'LOST'}"
+                                            value="RETURNED"
+                                            th:selected="${item.status.name() == 'RETURNED'}">
+                                        RETURNED
+                                    </option>
+
+                                    <option th:if="${item.type.name() == 'FOUND'}"
+                                            value="AVAILABLE"
+                                            th:selected="${item.status.name() == 'AVAILABLE'}">
+                                        AVAILABLE
+                                    </option>
+
+                                    <option th:if="${item.type.name() == 'FOUND'}"
+                                            value="CLAIMED"
+                                            th:selected="${item.status.name() == 'CLAIMED'}">
+                                        CLAIMED
+                                    </option>
+
+                                </select>
+
+                                <button type="submit">
+                                    Update Status
+                                </button>
+
+                            </form>
+
+                            <form th:action="@{/admin/items/{id}/delete(id=${item.id})}"
+                                  method="post">
+
+                                <button class="home-delete" type="submit">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        <!-- STUDENT OWN REPORT DELETE -->
+
+                        <div class="home-card-actions"
+                             th:if="${#authorization.expression('hasRole(''STUDENT'')')
+                             and item.createdBy != null
+                             and item.createdBy.email == #authentication.name}">
+
+                            <form th:action="@{/items/{id}/delete(id=${item.id})}"
+                                  method="post">
+
+                                <button class="home-delete" type="submit">
+                                    Delete My Report
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        <a th:href="@{/items/{id}(id=${item.id})}">
+                            View Details →
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <footer class="home-footer">
+            CampusConnect · Bringing campus belongings back together.
+        </footer>
+
+    </main>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Requests | CampusConnect</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #0b1020;
+            color: #f5f6ff;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 { color: #a78bfa; }
+
+        .back-link {
+            color: #c4b5fd;
+            text-decoration: none;
+        }
+
+        .message {
+            background: #123b2b;
+            color: #86efac;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .request-card {
+            background: #171f35;
+            border: 1px solid #303b59;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 20px;
+        }
+
+        .request-card h2 {
+            margin-top: 0;
+            color: #c4b5fd;
+        }
+
+        .details {
+            color: #c2cbe0;
+            line-height: 1.8;
+        }
+
+        textarea {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            min-height: 65px;
+            margin: 12px 0;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #46516d;
+            background: #10182b;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            margin: 5px 5px 0 0;
+        }
+
+        .approve { background: #16834c; }
+        .reject { background: #a33c52; }
+
+        .empty {
+            background: #171f35;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            color: #c2cbe0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Requests</h1>
+    <p>Review and manage Lost & Found requests.</p>
+
+    <a class="back-link" th:href="@{/admin/dashboard}">
+        ← Back to Admin Dashboard
+    </a>
+
+    <div class="message"
+         th:if="${successMessage}"
+         th:text="${successMessage}">
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(requests)}">
+        No pending requests available.
+    </div>
+
+    <div class="request-card" th:each="request : ${requests}">
+
+        <h2 th:text="${request.item.title}">
+            Item title
+        </h2>
+
+        <div class="details">
+
+            <p>
+                Request type:
+                <strong th:text="${request.requestType}">
+                    CLAIM
+                </strong>
+            </p>
+
+            <p>
+                Student:
+                <span th:text="${request.requester.fullName}">
+                    Student name
+                </span>
+            </p>
+
+            <p>
+                Student email:
+                <span th:text="${request.requester.email}">
+                    student@email.com
+                </span>
+            </p>
+
+            <p>
+                Item type:
+                <span th:text="${request.item.type}">
+                    FOUND
+                </span>
+            </p>
+
+            <p>
+                Submitted:
+                <span th:text="${request.createdAt}">
+                    Date
+                </span>
+            </p>
+
+            <p>
+                Current item status:
+                <span th:text="${request.item.status}">
+                    AVAILABLE
+                </span>
+            </p>
+
+        </div>
+
+        <form th:action="@{/admin/requests/{id}/approve(id=${request.id})}"
+              method="post">
+
+            <label>Admin note (optional)</label>
+
+            <textarea name="adminNote"
+                      maxlength="500"
+                      placeholder="Enter approval note"></textarea>
+
+            <button class="approve" type="submit">
+                Approve Request
+            </button>
+        </form>
+
+        <form th:action="@{/admin/requests/{id}/reject(id=${request.id})}"
+              method="post">
+
+            <label>Rejection note (optional)</label>
+
+            <textarea name="adminNote"
+                      maxlength="500"
+                      placeholder="Enter rejection reason"></textarea>
+
+            <button class="reject" type="submit">
+                Reject Request
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

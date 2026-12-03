@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Details | CampusConnect</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        /* HEADER */
+        .topbar {
+            min-height: 76px;
+            padding: 14px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .topbar .brand {
+            font-size: 21px;
+            font-weight: 750;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .topbar nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .topbar .nav-link,
+        .topbar .nav-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 17px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .topbar .nav-link {
+            background: rgba(255,255,255,0.07);
+        }
+
+        .topbar .nav-button {
+            background: #7957e8;
+            color: white;
+        }
+
+        .topbar .nav-link:hover,
+        .topbar .nav-button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        /* DETAILS CARD */
+        .details-page {
+            width: min(100% - 32px, 760px);
+            margin: 40px auto;
+        }
+
+        .details-card {
+            padding: 30px;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .details-photo {
+            display: block;
+            width: 100%;
+            max-height: 390px;
+            object-fit: contain;
+            background: #111827;
+            border-radius: 14px;
+            margin: 0 auto 24px;
+        }
+
+        .details-card h1 {
+            font-size: clamp(25px, 5vw, 34px);
+            margin: 0 0 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .details-description {
+            line-height: 1.7;
+            margin-bottom: 24px;
+            overflow-wrap: anywhere;
+        }
+
+        .item-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 22px 0;
+        }
+
+        .item-meta > span {
+            padding: 10px 14px;
+            border-radius: 9px;
+            background: rgba(255,255,255,0.06);
+            font-size: 14px;
+        }
+
+        .card-footer {
+            padding: 18px 0;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .card-footer div {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .card-footer small {
+            opacity: 0.65;
+            letter-spacing: 1px;
+        }
+
+        /* REQUEST AND ACTION SECTIONS */
+        .request-action {
+            margin-top: 20px;
+            padding: 22px;
+            border-radius: 13px;
+            background: #171f35;
+        }
+
+        .request-action h3 {
+            margin: 0 0 10px;
+        }
+
+        .request-action p {
+            line-height: 1.6;
+            margin: 0 0 18px;
+            opacity: 0.85;
+        }
+
+        .request-action button,
+        .details-action-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 44px;
+            padding: 12px 20px;
+            background: #7957e8;
+            color: white;
+            border: 0;
+            border-radius: 9px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .request-action button:hover,
+        .details-action-button:hover {
+            opacity: 0.88;
+        }
+
+        .details-action-button.delete {
+            background: #a83248;
+        }
+
+        .request-action form {
+            margin-top: 12px;
+        }
+
+        .request-action select {
+            min-height: 42px;
+            padding: 10px;
+            border-radius: 8px;
+            margin-right: 8px;
+        }
+
+        .request-action a:not(.details-action-button) {
+            color: #b9a7ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .request-action a:not(.details-action-button):hover {
+            text-decoration: underline;
+        }
+
+        /* MESSAGES */
+        .message {
+            padding: 14px 16px;
+            border-radius: 9px;
+            margin: 18px 0;
+        }
+
+        .success {
+            background: #123b2b;
+            color: #86efac;
+        }
+
+        .error {
+            background: #4a202b;
+            color: #fda4af;
+        }
+
+        /* MOBILE */
+        @media(max-width: 600px) {
+            .details-page {
+                width: min(100% - 20px, 760px);
+                margin: 20px auto;
+            }
+
+            .details-card {
+                padding: 18px;
+            }
+
+            .details-photo {
+                max-height: 280px;
+            }
+
+            .item-meta {
+                gap: 8px;
+            }
+
+            .item-meta > span {
+                font-size: 12px;
+            }
+
+            .request-action {
+                padding: 17px;
+            }
+
+            .request-action button,
+            .details-action-button {
+                width: 100%;
+            }
+
+            .request-action select {
+                width: 100%;
+                margin: 0 0 10px;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .topbar {
+                padding: 14px 16px;
+            }
+
+            .topbar nav {
+                width: 100%;
+            }
+
+            .topbar nav a {
+                flex: 1;
+                font-size: 12px;
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">CC</span>
+        Campus<span>Connect</span>
+    </a>
+
+    <nav>
+        <a class="nav-link" th:href="@{/}">
+            ← Back to dashboard
+        </a>
+
+        <a class="nav-button" th:href="@{/items/new}">
+            ＋ Report an item
+        </a>
+    </nav>
+
+</header>
+
+<main class="details-page">
+
+    <section class="report-form details-card">
+
+        <div class="card-top">
+
+            <span class="type-pill"
+                  th:classappend="${item.type.name() == 'LOST'} ? ' lost' : ' found'"
+                  th:text="${item.type}">
+                LOST
+            </span>
+
+            <span class="status" th:text="${item.status}">
+                OPEN
+            </span>
+
+        </div>
+
+        <img class="details-photo"
+             th:if="${item.imagePath != null}"
+             th:src="${item.imagePath}"
+             th:alt="'Photo of ' + ${item.title}">
+
+        <h1 th:text="${item.title}">Item name</h1>
+
+        <p class="description details-description"
+           th:text="${item.description}">
+            Description
+        </p>
+
+        <div class="item-meta">
+
+            <span>
+                ⌖
+                <span th:text="${item.location}">Location</span>
+            </span>
+
+            <span>
+                ▦
+                <span th:text="${item.category}">Category</span>
+            </span>
+
+            <span>
+                ▣
+                <span th:text="${item.dateReported}">Date</span>
+            </span>
+
+        </div>
+
+        <div class="card-footer">
+            <div>
+                <small>REPORTED BY</small>
+                <strong th:text="${item.contactName != null ? item.contactName : 'CampusConnect Student'}">
+                    Reporter
+                </strong>
+            </div>
+        </div>
+
+        <div class="message success"
+             th:if="${successMessage}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="message error"
+             th:if="${errorMessage}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- STUDENT: OWN ITEM -->
+
+        <div class="request-action"
+             th:if="${#authorization.expression('hasAuthority(''ROLE_STUDENT'')')
+                     and item.createdBy != null
+                     and item.createdBy.email == #authentication.name}">
+
+            <h3>Manage Your Report</h3>
+
+            <p>You can edit or delete your own report.</p>
+
+            <a class="details-action-button"
+               th:href="@{/items/{id}/edit(id=${item.id})}">
+                Edit Report
+            </a>
+
+            <form th:action="@{/items/{id}/delete(id=${item.id})}"
+                  method="post">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button class="details-action-button delete"
+                        type="submit">
+                    Delete Report
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- STUDENT: LOST ITEM REQUEST -->
+
+        <div class="request-action"
+             th:if="${#authorization.expression('hasAuthority(''ROLE_STUDENT'')')
+                     and (item.createdBy == null
+                          or item.createdBy.email != #authentication.name)
+                     and item.status.name() == 'OPEN'
+                     and item.type.name() == 'LOST'}">
+
+            <h3>Did you find this item?</h3>
+
+            <p>
+                Submit your report directly to the administrator.
+            </p>
+
+            <form th:action="@{/items/{id}/request(id=${item.id})}"
+                  method="post">
+
+                <input type="hidden"
+                       name="requestType"
+                       value="FOUND_REPORT">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit">
+                    I Found This Item
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- STUDENT: FOUND ITEM CLAIM REQUEST -->
+
+        <div class="request-action"
+             th:if="${#authorization.expression('hasAuthority(''ROLE_STUDENT'')')
+                     and (item.createdBy == null
+                          or item.createdBy.email != #authentication.name)
+                     and item.status.name() == 'AVAILABLE'
+                     and item.type.name() == 'FOUND'}">
+
+            <h3>Is this your item?</h3>
+
+            <p>
+                Submit your claim request directly to the administrator.
+            </p>
+
+            <form th:action="@{/items/{id}/request(id=${item.id})}"
+                  method="post">
+
+                <input type="hidden"
+                       name="requestType"
+                       value="CLAIM">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit">
+                    Request to Claim
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- STUDENT: MY REQUESTS -->
+
+        <div class="request-action"
+             th:if="${#authorization.expression('hasAuthority(''ROLE_STUDENT'')')}">
+
+            <a th:href="@{/my-requests}">
+                View My Requests →
+            </a>
+
+        </div>
+
+        <!-- ADMIN: EDIT AND DELETE -->
+
+        <div class="request-action"
+             th:if="${#authorization.expression('hasAuthority(''ROLE_ADMIN'')')}">
+
+            <h3>Administrator Management</h3>
+
+            <a class="details-action-button"
+               th:href="@{/admin/items/{id}/edit(id=${item.id})}">
+                Edit Report
+            </a>
+
+            <form th:action="@{/admin/items/{id}/delete(id=${item.id})}"
+                  method="post">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button class="details-action-button delete"
+                        type="submit">
+                    Delete Report
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- ADMIN: STATUS MANAGEMENT -->
+
+        <div class="request-action"
+             th:if="${#authorization.expression('hasAuthority(''ROLE_ADMIN'')')}">
+
+            <h3>Administrator Status Management</h3>
+
+            <form th:action="@{/admin/items/{id}/status(id=${item.id})}"
+                  method="post">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <select name="status" required>
+
+                    <option th:if="${item.type.name() == 'LOST'}"
+                            value="OPEN"
+                            th:selected="${item.status.name() == 'OPEN'}">
+                        OPEN
+                    </option>
+
+                    <option th:if="${item.type.name() == 'LOST'}"
+                            value="RETURNED"
+                            th:selected="${item.status.name() == 'RETURNED'}">
+                        RETURNED
+                    </option>
+
+                    <option th:if="${item.type.name() == 'FOUND'}"
+                            value="AVAILABLE"
+                            th:selected="${item.status.name() == 'AVAILABLE'}">
+                        AVAILABLE
+                    </option>
+
+                    <option th:if="${item.type.name() == 'FOUND'}"
+                            value="CLAIMED"
+                            th:selected="${item.status.name() == 'CLAIMED'}">
+                        CLAIMED
+                    </option>
+
+                </select>
+
+                <button type="submit">
+                    Update Status
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

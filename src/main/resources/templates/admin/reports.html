@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost & Found Reports | CampusConnect</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #0b1020;
+            color: #f5f6ff;
+            font-family: Arial, sans-serif;
+        }
+        .container { max-width: 1200px; margin: auto; }
+        h1 { color: #a78bfa; }
+        .back-link { color: #c4b5fd; text-decoration: none; }
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 25px;
+            background: #171f35;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 850px; }
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #303b59;
+        }
+        th { color: #c4b5fd; }
+        td { color: #e2e8f0; }
+        .status {
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: #263653;
+        }
+        .action {
+            display: inline-block;
+            padding: 7px 11px;
+            margin: 3px;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            background: #6651b8;
+        }
+        .empty {
+            padding: 20px;
+            background: #171f35;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Lost & Found Reports</h1>
+    <p>View and manage all student item reports.</p>
+
+    <a class="back-link" th:href="@{/admin/dashboard}">
+        ← Back to Admin Dashboard
+    </a>
+
+    <div class="empty" th:if="${#lists.isEmpty(items)}">
+        No reports available.
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Date Reported</th>
+                <th>Contact Name</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.id}">1</td>
+                <td th:text="${item.title}">Bag</td>
+                <td th:text="${item.category}">Accessories</td>
+                <td th:text="${item.type}">LOST</td>
+                <td th:text="${item.location}">Library</td>
+                <td th:text="${item.dateReported}">2026-11-25</td>
+                <td th:text="${item.contactName}">Student</td>
+                <td>
+                    <span class="status" th:text="${item.status}">OPEN</span>
+                </td>
+                <td>
+                    <a class="action"
+                       th:href="@{/admin/items/{id}/edit(id=${item.id})}">
+                        Edit
+                    </a>
+
+                    <form th:action="@{/admin/items/{id}/delete(id=${item.id})}"
+                          method="post"
+                          style="display:inline;"
+                          onsubmit="return confirm('Delete this report?');">
+                        <button class="action" type="submit">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Requests | CampusConnect</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #0b1020;
+            color: #f5f6ff;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 { color: #a78bfa; }
+
+        .back-link {
+            color: #c4b5fd;
+            text-decoration: none;
+        }
+
+        .request-card {
+            background: #171f35;
+            border: 1px solid #303b59;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 20px;
+        }
+
+        .request-card h2 {
+            color: #c4b5fd;
+            margin-top: 0;
+        }
+
+        .details {
+            color: #c2cbe0;
+            line-height: 1.8;
+        }
+
+        .pending { color: #facc15; }
+        .approved { color: #86efac; }
+        .rejected { color: #fda4af; }
+
+        .empty {
+            background: #171f35;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            color: #c2cbe0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Requests</h1>
+    <p>Track your Lost & Found request status.</p>
+
+    <a class="back-link" th:href="@{/}">
+        ← Back to Dashboard
+    </a>
+
+    <div class="empty" th:if="${#lists.isEmpty(requests)}">
+        You haven't submitted any requests yet.
+    </div>
+
+    <div class="request-card" th:each="request : ${requests}">
+
+        <h2 th:text="${request.item.title}">
+            Item title
+        </h2>
+
+        <div class="details">
+
+            <p>
+                Request type:
+                <strong th:text="${request.requestType}">
+                    CLAIM
+                </strong>
+            </p>
+
+            <p>
+                Item type:
+                <span th:text="${request.item.type}">
+                    FOUND
+                </span>
+            </p>
+
+            <p>
+                Submitted:
+                <span th:text="${request.createdAt}">
+                    Date
+                </span>
+            </p>
+
+            <p>
+                Request status:
+                <strong
+                    th:text="${request.status}"
+                    th:classappend="${request.status.name() == 'PENDING'} ? ' pending' :
+                    (${request.status.name() == 'APPROVED'} ? ' approved' : ' rejected')">
+                    PENDING
+                </strong>
+            </p>
+
+            <p th:if="${request.reviewedAt != null}">
+                Reviewed:
+                <span th:text="${request.reviewedAt}">Date</span>
+            </p>
+
+            <p th:if="${request.adminNote != null
+                         and !request.adminNote.isBlank()}">
+                Admin note:
+                <span th:text="${request.adminNote}">Note</span>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

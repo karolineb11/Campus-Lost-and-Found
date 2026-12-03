@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an item | CampusConnect</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="report-body">
+
+<header class="report-topbar">
+    <a class="report-brand" th:href="@{/}">
+        <span class="report-brand-mark">CC</span>
+        <span>CampusConnect</span>
+    </a>
+
+    <a class="report-back" th:href="@{/}">
+        ← Back to dashboard
+    </a>
+</header>
+
+<main class="report-page">
+
+    <section class="report-heading">
+        <span class="report-heading-icon">✦</span>
+        <p class="report-eyebrow">HELP YOUR CAMPUS</p>
+        <h1>Report an item</h1>
+        <p>Share a few details so the right person can find it.</p>
+    </section>
+
+    <form class="report-form"
+          th:action="@{/items}"
+          th:object="${item}"
+          method="post"
+          enctype="multipart/form-data">
+
+        <!-- CSRF SECURITY TOKEN -->
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <!-- GENERAL ERROR -->
+        <div th:if="${errorMessage != null}"
+             class="error"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- VALIDATION ERRORS -->
+        <div th:if="${#fields.hasErrors('*')}" class="error">
+            <p th:each="err : ${#fields.allErrors()}"
+               th:text="${err}">
+            </p>
+        </div>
+
+        <div class="report-section-title">
+            <span>01</span>
+            <div>
+                <h2>Item information</h2>
+                <p>Tell us about the lost or found item.</p>
+            </div>
+        </div>
+
+        <div class="report-grid">
+
+            <div class="report-field">
+                <label for="type">Report type</label>
+                <select id="type" th:field="*{type}" required>
+                    <option value="">Choose one</option>
+                    <option value="LOST">LOST</option>
+                    <option value="FOUND">FOUND</option>
+                </select>
+                <small class="error" th:errors="*{type}"></small>
+            </div>
+
+            <div class="report-field">
+                <label for="title">Item name</label>
+                <input id="title"
+                       type="text"
+                       th:field="*{title}"
+                       placeholder="e.g. Black water bottle"
+                       required>
+                <small class="error" th:errors="*{title}"></small>
+            </div>
+
+        </div>
+
+        <div class="report-field">
+            <label for="description">Description</label>
+            <textarea id="description"
+                      th:field="*{description}"
+                      rows="4"
+                      placeholder="Describe the item..."
+                      required></textarea>
+            <small class="error" th:errors="*{description}"></small>
+        </div>
+
+        <div class="report-grid">
+
+            <div class="report-field">
+                <label for="category">Category</label>
+                <select id="category" th:field="*{category}" required>
+                    <option value="">Choose category</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Books & Notes">Books & Notes</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Wallet / ID">Wallet / ID</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="Other">Other</option>
+                </select>
+                <small class="error" th:errors="*{category}"></small>
+            </div>
+
+            <div class="report-field">
+                <label for="location">Location</label>
+                <input id="location"
+                       type="text"
+                       th:field="*{location}"
+                       placeholder="e.g. Library, Block A"
+                       required>
+                <small class="error" th:errors="*{location}"></small>
+            </div>
+
+        </div>
+
+        <div class="report-field">
+            <label for="dateReported">Date</label>
+            <input id="dateReported"
+                   type="date"
+                   th:field="*{dateReported}"
+                   required>
+            <small class="error" th:errors="*{dateReported}"></small>
+        </div>
+
+        <!-- CONTACT DETAILS -->
+        <div class="report-section-title">
+            <span>02</span>
+            <div>
+                <h2>Contact information</h2>
+                <p>Enter your details so others can identify the reporter.</p>
+            </div>
+        </div>
+
+        <div class="report-grid">
+
+            <div class="report-field">
+                <label for="contactName">Your name</label>
+                <input id="contactName"
+                       type="text"
+                       th:field="*{contactName}"
+                       placeholder="Enter your name"
+                       required>
+                <small class="error"
+                       th:errors="*{contactName}"></small>
+            </div>
+
+            <div class="report-field">
+                <label for="contactEmail">Your email</label>
+                <input id="contactEmail"
+                       type="email"
+                       th:field="*{contactEmail}"
+                       placeholder="Enter your email"
+                       required>
+                <small class="error"
+                       th:errors="*{contactEmail}"></small>
+            </div>
+
+        </div>
+
+        <!-- PHOTO UPLOAD -->
+        <div class="report-field report-photo-field">
+            <label for="photo">
+                Item photo <span>(optional)</span>
+            </label>
+
+            <input id="photo"
+                   name="photo"
+                   type="file"
+                   accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+
+            <small>Supported formats: JPG, JPEG, PNG.</small>
+        </div>
+
+        <button class="report-submit" type="submit">
+            <span>Submit report</span>
+            <span>→</span>
+        </button>
+
+        <p class="report-privacy">
+            Requests and updates are managed securely inside CampusConnect.
+        </p>
+
+    </form>
+
+</main>
+
+</body>
+</html>
